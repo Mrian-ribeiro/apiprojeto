@@ -8,6 +8,9 @@ import { fileURLToPath } from 'url'
 import { request } from 'http'
 
 import clienteRoutes from './routes/clienteRoutes.js'
+import produtoRoutes from './routes/produtoRoutes.js'
+import pedidoRoutes from './routes/pedidoRoutes.js'
+
 
 const _filename = fileURLToPath(import.meta.url)
 const _dirname = path.dirname(_filename)
@@ -35,6 +38,10 @@ const apiPrefix = '/api';
 
 //Rotas gerais da API
 
+app.use(`${apiPrefix}/clientes`, clienteRoutes);
+app.use(`${apiPrefix}/produtos`, produtoRoutes);
+app.use(`${apiPrefix}/pedidos`, pedidoRoutes);
+
 
 app.use((err, req, res, next) => {
     console.error(err.stack);
@@ -44,4 +51,4 @@ app.use((err, req, res, next) => {
 const PORTA = process.env.PORT || 3333;
 app.listen(PORTA, () => {
     console.log(`Servidor rodando na porta ${PORTA}`)
-})
+});
