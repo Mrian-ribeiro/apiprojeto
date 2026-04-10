@@ -5,17 +5,19 @@ import joi from 'joi'
 export const pedidoCreateSchema = joi.object({
     quantidade: joi.string().required(),
     datapedido: joi.string().required(),
-    valorTotal: joi.number().required(),
+    valortotal: joi.number().required(),
     formapagamento: joi.string().required(),
-    cpf: joi.string().length.required(),
+    cpf: joi.string().length(11).required(),
+    idProduto: joi.number().required(),
 });
 
 export const pedidoUpdateSchema = joi.object({
-    quantidade: joi.string().required(),
-    datapedido: joi.string().required(),
-    valorTotal: joi.number().required(),
-    formapagamento: joi.string().required(),
-    cpf: joi.string().length.required(),
+    quantidade: joi.string(),
+    datapedido: joi.string(),
+    valortotal: joi.number(),
+    formapagamento: joi.string(),
+    cpf: joi.string().length(11),
+    idProduto: joi.number(),
 }).min(1);
 
 export const listarPedido = async (req, res) => {

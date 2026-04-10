@@ -1,8 +1,7 @@
-import * as compraService from '../services/comprasService.js';
+import * as compraService from '../services/compraService.js';
 import Joi from 'joi';
 
 export const compraCreateSchema = Joi.object({
-    codcompra: Joi.string().required(),
     quantidade: Joi.string().required(),
     valor: Joi.number().required(),
     idProduto: Joi.string().required(),
@@ -44,7 +43,7 @@ export const listarCodCompra = async (req, res) => {
 export const adicionarCompra = async (req, res) => {
     try {
         const novaCompra = await compraService.create(req.body);
-        res.status(201).json(novaCompra);
+        res.status(201).json({ message: 'Compra adicionada com sucesso', data: novaCompra });
     } catch (error) {
         console.error('Erro ao adicionar compra:', error);
         res.status(500).json({ error: 'Erro interno no Servidor' });
@@ -54,8 +53,11 @@ export const adicionarCompra = async (req, res) => {
 export const atualizarCompra = async (req, res) => {
     try {
         const { codcompra } = req.params;
-        const compraAtualizada = await compraService.update(codcompra, req.body);
-        res.status(200).json(compraAtualizada);
+        const updated = await compraService.update(codcompra, req.body);
+        if (!updated) {
+            return res.status(404).json({ error: 'Compra não encontrada' });
+        }
+        res.status(200).json({ message: 'Compra atualizada com sucesso' });
     } catch (error) {
         console.error('Erro ao atualizar compra:', error);
         res.status(500).json({ error: 'Erro interno no Servidor' });

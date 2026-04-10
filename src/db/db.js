@@ -14,7 +14,7 @@ const db = mysql.createPool ({
         console.log('Conexão com o banco de dados estabelecida com sucesso!');
         connection.release();
     } catch (err) {
-        console.error('Error ao conectar ao banco de dados:, err');
+        console.error('Error ao conectar ao banco de dados:, error');
     }
 }) ();
 

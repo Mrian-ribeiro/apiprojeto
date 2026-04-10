@@ -13,16 +13,18 @@ export const findByCpf = async (cpf) => {
 
 export const findByEmail = async (email) => {
     const sql = 'SELECT * FROM cliente WHERE email = ?';
-    const [rows] = await db.query(sql, [email])
+    const [rows] = await db.query(sql, [email]);
+
+    return rows[0] || null;
 }
 
 export const create = async (clienteData) => {
     const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(clienteData.senha, saltRounds);
+    const hashedPassword = await bcrypt.hash(clienteData.senha, saltRounds)
 
     const newCliente = {
         ...clienteData,
-        senha: hashedPassword,
+        senha: hashedPassword
     };
 
     await db.query('INSERT INTO cliente SET ?', newCliente);

@@ -1,59 +1,52 @@
-import db from '../db/db.js'
+import db from '../db/db.js';
 
-export const findAll = async (minValor, maxValor, nome, cor, tamanho, id) => {
-
+export const findAll = async (minValor, maxValor, nome, idProduto) => {
+    //1. Define a consta SQL base
     let sql = 'SELECT * FROM produto';
-
+    //2. Cria um array para as condições WHERE
     const conditions = [];
-
+    //3. Cria um array para os valores (para prevenir SQL Injection)
     const values = [];
-
-    if (minValor){
-        conditions.push('preco >= ?');
+    //4. Adiciona as condições dinamicamente
+    //Adicionamos o filtro de menor valor
+    if (minValor) {
+        conditions.push('valor >= ?');
         values.push(minValor);
     }
-
+    //Adicionamos o filtro de maior valor
     if (maxValor) {
-        conditions.push('preco <= ?');
+        conditions.push('valor <= ?');
         values.push(maxValor);
     }
-
+    //Adicionamos o filtro buscar por id
+    if (idProduto) {
+        conditions.push('idProduto = ?');
+        values.push(idProduto);
+    }
+    //Adicionamos o filtro de nome
     if (nome) {
         conditions.push('LOWER(nome) LIKE ?');
         values.push(`%${nome.toLowerCase()}%`);
     }
 
-    if (id) {
-        conditions.push('idProduto = ?');
-        values.push(id);
-    }
-
-    if (cor) {
-        conditions.push('cor = ?')
-        values.push(cor)
-    }
-
-    if (tamanho) {
-        conditions.push('tamanho = ?')
-        values.push(tamanho)
-    }
-
+    //5. Se houver condições, anexa elas á consulta SQL
     if (conditions.length > 0) {
         sql += ' WHERE ' + conditions.join(' AND ');
     }
-
+    //6. Executa a consulta final
     const [rows] = await db.query(sql, values);
-    return rows;
+    return rows
 }
 
 export const create = async (produtoData) => {
-    const novoProduto = await db.query('INSERT INTO produto SET ?', produtoData);
-    return novoProduto;
+
+    const newProduto = await db.query('INSERT INTO produto SET ?', produtoData);
+    return newProduto
 };
 
 export const update = async (idProduto, produtoData) => {
-    const [result] = await db.query('UPDATE produto SET ? WHERE idProduto = ?', [produtoData, idProduto]); 
-    return result.affectedRows >  0;   
+    const [result] = await db.query('UPDATE produto SET ? WHERE idProduto = ?', [produtoData, idProduto]);
+    return result.affectedRows > 0;
 };
 
 export const remove = async (idProduto) => {

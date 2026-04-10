@@ -1,13 +1,14 @@
 import { json } from 'express';
-import * as produtoservice from '../services/produtoservice.js';
+import * as produtoService from  '../services/produtoService.js';
 import joi from 'joi'
 
 export const produtoCreateSchema = joi.object({
+    idProduto: joi.string().required(),
     nome: joi.string().required().max(30),
     cor: joi.string().required(),
     tamanho: joi.string().required(),
+    preco: joi.number().positive().required(),
     imagem: joi.string().allow(''),
-    valor: joi.number().positive().required(),
 });
 
 export const produtoUpdateSchema = joi.object({
@@ -15,15 +16,15 @@ export const produtoUpdateSchema = joi.object({
     tipo: joi.string(),
     cor: joi.string(),
     tamanho:joi.string(),
+    preco: joi.number().positive(),
     imagem: joi.string().allow(''),
-    valor: joi.number().positive(),
 }).min(1);
 
 export const listarProduto = async (req, res) => {
     try {
         const { minValor, maxValor, nome, id, tamanho, cor } = req.query;
         //passamos todos os filtros para o serviço
-        const produtos = await produtoservice.findAll(minValor, maxValor, nome, id, tamanho, cor)
+        const produtos = await produtoService.findAll(minValor, maxValor, nome, id, tamanho, cor)
 
         if (produtos.length === 0) {
             return res.status(404).json({ message: "Nenhum produto encontrado com esses filtros" });
@@ -35,25 +36,38 @@ export const listarProduto = async (req, res) => {
     }
 };
 
+// export const adicionarProduto = async (req, res) => {
+//     try {
+//         const novoProduto = await produtoservice.create(req.body);
+//         res.status(201).json({ message: 'Produto adicionado com sucesso', data: novoProduto });
+//     } catch (error) {
+//         console.error('Erro ao adicionar Produto:', error);
+//         if (error.code === 'ER_DUP_ENTRY') {
+//             return res.status(409).json({ error: 'ID já cadastrado' });
+//         }
+//         res.status(500).json({ error: 'Erro ao adicionar produto' })
+//         console.log(err);
+//     }
+// };
+
 export const adicionarProduto = async (req, res) => {
     try {
-        const novoProduto = await produtoservice.create(req.body);
+        const novoProduto = await produtoService.create(req.body);
         res.status(201).json({ message: 'Produto adicionado com sucesso', data: novoProduto });
     } catch (error) {
         console.error('Erro ao adicionar Produto:', error);
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({ error: 'ID já cadastrado' });
         }
-        res.status(500).json({ error: 'Erro ao adicionar produto' });
+        res.status(500).json({ error: 'Erro ao adicionar Produto' });
     }
 };
-
 
 export const atualizarProduto = async (req, res) => {
     try {
         const { idProduto } = req.params;
         // A validação agora é feita pelo middleware
-        const updated = await produtoservice.update(idProduto, req.body);
+        const updated = await produtoService.update(idProduto, req.body);
         if (!updated) {
             return res.status(404).json({ error: 'Produto não encontrado' });
         }
@@ -67,7 +81,7 @@ export const atualizarProduto = async (req, res) => {
 export const deletarProduto = async (req, res) => {
     try {
         const { idProduto } = req.params
-        const deleted = await produtoservice.remove(idProduto);
+        const deleted = await produtoService.remove(idProduto);
         if (!deleted) {
             return res.status(404).json({ error: 'Produto não encontrado' });
         }

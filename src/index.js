@@ -5,11 +5,13 @@ import morgan from 'morgan'
 import cors from 'cors'
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { request } from 'http'
 
 import clienteRoutes from './routes/clienteRoutes.js'
 import produtoRoutes from './routes/produtoRoutes.js'
 import pedidoRoutes from './routes/pedidoRoutes.js'
+import authRoutes from './routes/authRoutes.js'
+import compraRoutes from './routes/compraRoutes.js'
+import itemPedidoRoutes from './routes/itemPedidoRoutes.js'
 
 
 const _filename = fileURLToPath(import.meta.url)
@@ -34,13 +36,17 @@ app.get('/' , (request, response) => {
     response.sendFile(path.join(_dirname, '..', 'pages', 'home.html'));
 })
 
-const apiPrefix = '/api';
+const apiPrefix = '/apiprojeto';
 
 //Rotas gerais da API
-
+app.use(`${apiPrefix}/login`, authRoutes);
 app.use(`${apiPrefix}/clientes`, clienteRoutes);
 app.use(`${apiPrefix}/produtos`, produtoRoutes);
 app.use(`${apiPrefix}/pedidos`, pedidoRoutes);
+app.use(`${apiPrefix}/compras`, compraRoutes);
+app.use(`${apiPrefix}/itempedidos`, itemPedidoRoutes);
+// app.use(`${apiPrefix}/login`, authRoutes);
+
 
 
 app.use((err, req, res, next) => {

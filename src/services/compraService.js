@@ -1,4 +1,4 @@
-import db from "../db/db";
+import db from "../db/db.js";
 
 export const listarCompras = async () => {
     const [result] = await db.query('SELECT * FROM compra');
